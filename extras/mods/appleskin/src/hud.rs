@@ -183,8 +183,10 @@ const PREFER_FOOD_BARS: i32 = 10;
 
 impl OffsetsCache {
     /// `OffsetsCache.generate`: both rows together, because the hearts' draws move the
-    /// generator the hunger icons' jitter is taken from.
-    fn generate(&mut self, frame: &Frame, show_vanilla_animations: bool) {
+    /// generator the hunger icons' jitter is taken from. `saturation` is the saturation the
+    /// overlay shows: AppleSkin's cache reads it from the player's food data, which its sync
+    /// writes into, so a server's value moves the hunger icons' animation too.
+    fn generate(&mut self, frame: &Frame, show_vanilla_animations: bool, saturation: f32) {
         let max_health = frame.max_health;
         let absorption_health = frame.absorption.ceil();
         let mut health_bars = ((max_health + absorption_health) / 2.0).ceil() as i32;
@@ -198,7 +200,7 @@ impl OffsetsCache {
         let mut animated_health = false;
         let mut animated_food = false;
         if show_vanilla_animations {
-            animated_food = frame.saturation <= 0.0 && frame.tick % (frame.food * 3 + 1) == 0;
+            animated_food = saturation <= 0.0 && frame.tick % (frame.food * 3 + 1) == 0;
             // Vanilla's heartbeat: the shake a nearly dead player's hearts take.
             animated_health = frame.health.ceil() <= 4.0;
         }
@@ -234,20 +236,30 @@ impl OffsetsCache {
 
     /// `healthBarOffsets`: the hearts' offsets for this tick, empty when vanilla draws no
     /// hearts, which AppleSkin treats as "no estimated health overlay".
-    pub fn health(&mut self, frame: &Frame, show_vanilla_animations: bool) -> &[IntPoint] {
-        self.refresh(frame, show_vanilla_animations);
+    pub fn health(
+        &mut self,
+        frame: &Frame,
+        show_vanilla_animations: bool,
+        saturation: f32,
+    ) -> &[IntPoint] {
+        self.refresh(frame, show_vanilla_animations, saturation);
         &self.health
     }
 
     /// `foodBarOffsets`: the hunger icons' offsets for this tick.
-    pub fn food(&mut self, frame: &Frame, show_vanilla_animations: bool) -> &[IntPoint] {
-        self.refresh(frame, show_vanilla_animations);
+    pub fn food(
+        &mut self,
+        frame: &Frame,
+        show_vanilla_animations: bool,
+        saturation: f32,
+    ) -> &[IntPoint] {
+        self.refresh(frame, show_vanilla_animations, saturation);
         &self.food
     }
 
-    fn refresh(&mut self, frame: &Frame, show_vanilla_animations: bool) {
+    fn refresh(&mut self, frame: &Frame, show_vanilla_animations: bool, saturation: f32) {
         if !self.generated || frame.tick != self.last_tick {
-            self.generate(frame, show_vanilla_animations);
+            self.generate(frame, show_vanilla_animations, saturation);
         }
     }
 }
@@ -427,10 +439,10 @@ impl HudState {
             );
             let modified_health = (frame.health + increment).min(frame.max_health);
             if frame.health < modified_health {
-                let health_offsets =
-                    self.offsets
-                        .health(frame, self.prefs.show_vanilla_animations_overlay)
-                        .to_vec();
+                let health_offsets = self
+                    .offsets
+                    .health(frame, self.prefs.show_vanilla_animations_overlay, saturated)
+                    .to_vec();
                 self.draw_health(draw, frame, &health_offsets, modified_health);
             }
         }
@@ -439,7 +451,7 @@ impl HudState {
         }
         let food_offsets = self
             .offsets
-            .food(frame, self.prefs.show_vanilla_animations_overlay)
+            .food(frame, self.prefs.show_vanilla_animations_overlay, saturated)
             .to_vec();
         if self.prefs.show_saturation_hud_overlay {
             self.draw_saturation(draw, frame, &food_offsets, saturated, 0.0, 1.0);
@@ -483,9 +495,10 @@ impl HudState {
         }
         // Offsets are sized to zero intentionally to disable the overlay when the heart row
         // is not drawn, as vanilla would draw no hearts at all.
+        let saturation = self.saturation(frame);
         if self
             .offsets
-            .health(frame, self.prefs.show_vanilla_animations_overlay)
+            .health(frame, self.prefs.show_vanilla_animations_overlay, saturation)
             .is_empty()
         {
             return false;

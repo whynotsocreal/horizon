@@ -116,10 +116,11 @@ fn answer(fields: &HashMap<&str, &str>, index: &str) -> String {
         height: fields["height"].parse().expect("height"),
     };
     let mut cache = hud::OffsetsCache::default();
-    let health_offsets = offsets(cache.health(&frame, animations));
-    let food_offsets = offsets(cache.food(&frame, animations));
+    let health_offsets = offsets(cache.health(&frame, animations, player_saturation));
+    let food_offsets = offsets(cache.food(&frame, animations, player_saturation));
 
-    let overlay = tooltip::FoodOverlay::new(properties, properties, consumable_food.consumable.clone());
+    let overlay =
+        tooltip::FoodOverlay::new(properties, properties, consumable_food.consumable.clone());
 
     let max_flash_alpha = float(fields["maxflash"]);
     let mut flash = hud::Flash::default();
