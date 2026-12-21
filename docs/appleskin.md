@@ -30,7 +30,7 @@ reproduces), the same flash cycle (±0.125 a client tick between -0.5 and 1.5, c
 estimated health simulation, which spends saturation six points at a time and stops when the
 hunger bar falls under 18. AppleSkin's gates are the port's gates, the peaceful one included:
 a client is told the difficulty it plays, so the port reads it with the host's
-`local_difficulty` (added for this, `crates/horizon-mod-vocab/changes/levels-local-difficulty.toml`),
+`difficulty` (added for this, `crates/horizon-mod-vocab/changes/levels-client-difficulty.toml`),
 where the level handle's `level_difficulty` reads a server level and answers nothing on a client.
 
 Both the vanilla rows and these overlays draw: AppleSkin's overlays are translucent and sit on
@@ -106,4 +106,5 @@ read, so it changes no behaviour for anyone else.
   tooltip layout and the debug line, each against vectors taken from AppleSkin's sources.
 * `tools/test_appleskin_parity.py` — the same cases through `AppleSkinOracle` (AppleSkin's
   arithmetic, copied out of its Java) and through the port's functions
-  (`extras/mods/appleskin/tests/parity.rs`), compared bit for bit.
+  (`extras/mods/appleskin/tests/parity.rs`), compared bit for bit. Every case is one food in one
+  set of hands, the one shape the oracle answers; the driver refuses any other `kind`.

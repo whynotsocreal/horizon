@@ -911,7 +911,7 @@ fn the_client_reads_the_difficulty_it_plays(
     read: &dyn Host,
     level: LevelRef,
 ) {
-    let _: Option<&'static str> = client.local_difficulty();
+    let _: Option<&'static str> = client.difficulty();
     let _: Option<&'static str> = level.level_difficulty(read);
 }
 

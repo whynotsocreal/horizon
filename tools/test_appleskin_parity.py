@@ -88,6 +88,11 @@ def main():
     import random
     rng = random.Random(0x41504C45)
     cases = [make_case(rng, n) for n in range(args.count)]
+    # Every case is one food in one set of hands, the one shape the oracle answers (it reads the
+    # food fields and ignores `kind`); a second kind would need its own oracle entry point.
+    kinds = sorted({case['kind'] for case in cases})
+    if kinds != ['food']:
+        sys.exit(f'case kinds {kinds}: AppleSkinOracle answers food cases only')
     build = lab.LOCAL / 'appleskin-parity'
     build.mkdir(parents=True, exist_ok=True)
     inputs = build / 'inputs.txt'

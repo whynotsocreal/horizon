@@ -104,7 +104,7 @@ pub struct Frame {
     /// `HudStatusLayout.show_food_while_riding`, applied: the hunger row draws this frame.
     pub show_food: bool,
     /// The level's difficulty is `peaceful`, as the client knows it
-    /// (`ClientHost::local_difficulty`).
+    /// (`ClientHost::difficulty`).
     pub peaceful: bool,
     pub poison: bool,
     pub wither: bool,

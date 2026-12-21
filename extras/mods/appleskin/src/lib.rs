@@ -190,7 +190,7 @@ impl Hooks for AppleSkin {
             // without food. AppleSkin asks `player.level().getDifficulty()`; a client knows the
             // difficulty it is playing (the server's `ClientboundChangeDifficultyPacket`, or the
             // world's own setting in single player), so the port asks the client for it.
-            peaceful: host.local_difficulty() == Some("peaceful"),
+            peaceful: host.difficulty() == Some("peaceful"),
             poison: inputs.kind == mod_api::client::hud_layout::HeartKind::Poisoned,
             wither: inputs.kind == mod_api::client::hud_layout::HeartKind::Withered,
             regeneration: inputs.regeneration,
