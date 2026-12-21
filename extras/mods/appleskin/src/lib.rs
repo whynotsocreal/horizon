@@ -194,6 +194,8 @@ impl Hooks for AppleSkin {
             poison: inputs.kind == mod_api::client::hud_layout::HeartKind::Poisoned,
             wither: inputs.kind == mod_api::client::hud_layout::HeartKind::Withered,
             regeneration: inputs.regeneration,
+            width: event.wi,
+            height: event.hi,
         });
         // Horizon keeps drawing its own rows: AppleSkin's overlays are translucent and draw
         // on top of vanilla's, not instead of them.
@@ -212,7 +214,7 @@ impl Hooks for AppleSkin {
         }
         let state = self.lock();
         if let Some(frame) = state.frame {
-            state.hud.draw_exhaustion_underlay(event.draw, &frame);
+            state.hud.draw_exhaustion_underlay(&mut *event.draw, &frame);
         }
         Flow::Continue
     }
@@ -237,7 +239,7 @@ impl Hooks for AppleSkin {
         let _ = state
             .hud
             .held_food(&frame, main.as_ref(), off.as_ref(), player, host);
-        state.hud.draw_overlays(event.draw, &frame);
+        state.hud.draw_overlays(&mut *event.draw, &frame);
     }
 
     /// `SyncHandler.onPlayerLoggedIn`.
@@ -302,7 +304,7 @@ impl Hooks for AppleSkin {
         event: &mut TooltipComponentDrawEvent<'_>,
     ) {
         let prefs = settings::read(host);
-        tooltip::draw_component(host, event.draw, event.stack, event.origin, &prefs);
+        tooltip::draw_component(host, &mut *event.draw, event.stack, event.origin, &prefs);
     }
 
     /// AppleSkin's `DebugScreenEntry`: one entry, listed and toggled with vanilla's.

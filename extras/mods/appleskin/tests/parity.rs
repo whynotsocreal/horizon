@@ -112,7 +112,6 @@ fn answer(fields: &HashMap<&str, &str>, index: &str) -> String {
         poison: false,
         wither: false,
         regeneration: false,
-        natural_regeneration,
         width: fields["width"].parse().expect("width"),
         height: fields["height"].parse().expect("height"),
     };

@@ -109,8 +109,6 @@ pub struct Frame {
     pub poison: bool,
     pub wither: bool,
     pub regeneration: bool,
-    /// The `natural_regeneration` game rule as the server last reported it.
-    pub natural_regeneration: bool,
     pub width: i32,
     pub height: i32,
 }
