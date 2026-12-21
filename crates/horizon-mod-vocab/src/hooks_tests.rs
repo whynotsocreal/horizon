@@ -903,6 +903,18 @@ fn level_world_controls_take_a_server_host(server: &mut dyn ServerHost, level: L
     let _ = server.set_tick_rate(40.0);
 }
 
+/// Compile-only: the difficulty a client plays and a server level's difficulty are different
+/// reads on different hosts; a level handle answers nothing on a client.
+#[allow(dead_code)]
+fn the_client_reads_the_difficulty_it_plays(
+    client: &dyn ClientHost,
+    read: &dyn Host,
+    level: LevelRef,
+) {
+    let _: Option<&'static str> = client.local_difficulty();
+    let _: Option<&'static str> = level.level_difficulty(read);
+}
+
 /// Compile-only: mob spawning and the spawn policy as a mod calls them, the reads on any host
 /// and the writes, which change what the level spawns, on a server host.
 #[allow(dead_code)]

@@ -2472,3 +2472,18 @@ pub trait LevelsClientBackendMut {
         progress: i32,
     ) -> bool;
 }
+/// The client host's methods of the `levels` area, implemented by the game and reached through [`crate::ClientHost`].
+#[horizon_mod_api_macros::host_area]
+pub trait LevelsClientHost {
+    /// Side: client.
+    /// The difficulty the client last learned for the level it is playing, as
+    /// `/difficulty` names it: `peaceful`, `easy`, `normal` or `hard`. A client
+    /// keeps it from the server's `ClientboundChangeDifficultyPacket` on a
+    /// remote server and from the world's own setting in single player, so it
+    /// is the difficulty being played, which a level handle's `level_difficulty`
+    /// cannot answer for a client (it reads a server level). `None` outside a
+    /// client world. Readable while the HUD draws, which is where a client mod
+    /// asks it.
+    #[access(ClientSetup)]
+    fn local_difficulty(&self) -> Option<&'static str>;
+}

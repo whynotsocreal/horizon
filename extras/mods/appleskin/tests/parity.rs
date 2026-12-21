@@ -108,7 +108,6 @@ fn answer(fields: &HashMap<&str, &str>, index: &str) -> String {
         hardcore,
         vehicle_hearts: 0,
         show_food: true,
-        can_hurt_player: true,
         peaceful: false,
         poison: false,
         wither: false,

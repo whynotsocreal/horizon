@@ -126,13 +126,12 @@ impl FoodOverlay {
     /// `getWidth(Font)`: the wider of the two rows, `x<n>` labels included at their
     /// unscaled width, as AppleSkin measures them.
     pub fn width(&self, host: &dyn ClientHost) -> i32 {
-        let label_width = |text: &Option<String>| {
-            text.as_ref().map_or(0, |text| {
-                host.text_width(&Text::literal(text.as_str())).unwrap_or(0)
-            })
+        let label_width = |text: Option<&str>| {
+            text.map_or(0, |text| host.text_width(&Text::literal(text)).unwrap_or(0))
         };
-        let hunger = self.hunger_bars * 9 + label_width(&self.hunger_bars_text);
-        let saturation = self.saturation_bars * 7 + label_width(&self.saturation_bars_text);
+        let hunger = self.hunger_bars * 9 + label_width(self.hunger_bars_text.as_deref());
+        let saturation =
+            self.saturation_bars * 7 + label_width(self.saturation_bars_text.as_deref());
         hunger.max(saturation)
     }
 }
@@ -157,6 +156,11 @@ pub fn component_size(
     prefs: &Preferences,
 ) -> Option<[f32; 2]> {
     let overlay = overlay_of(&query(host, stack, prefs)?);
+    // `onItemTooltip` only adds the component when `shouldRenderHungerBars()`; a food that
+    // restores hunger neither way (nutrition 0 in both components) gets no overlay at all.
+    if !overlay.should_render_hunger_bars() {
+        return None;
+    }
     Some([overlay.width(host) as f32, OVERLAY_HEIGHT])
 }
 
@@ -178,6 +182,9 @@ pub fn draw_component(
         return;
     };
     let overlay = overlay_of(&food);
+    if !overlay.should_render_hunger_bars() {
+        return;
+    }
     let rotten = food::is_rotten(&overlay.consumable, host);
     let (x0, y0) = (origin[0], origin[1]);
 
@@ -206,7 +213,12 @@ pub fn draw_component(
             FoodIcon::Full
         };
         let faded = argb(1.0, 1.0, 1.0, 0.25);
-        let _ = draw.sprite(food_sprite(rotten, default_icon), [0.0, 0.0, 9.0, 9.0], at, Some(faded));
+        let _ = draw.sprite(
+            food_sprite(rotten, default_icon),
+            [0.0, 0.0, 9.0, 9.0],
+            at,
+            Some(faded),
+        );
         if modified_hunger > i {
             let modified_half = modified_hunger - 1 == i;
             let modified_icon = if modified_half {

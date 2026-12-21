@@ -34,9 +34,8 @@
 //! entrypoints, none of which exist here. Instructions are in `docs/appleskin.md`.
 //!
 //! Deliberate divergences, each explained where it is made and again in `docs/appleskin.md`:
-//! the peaceful gate of the estimated-health overlay stays open, because the mod API has no
-//! client-side difficulty read; and the overlays do not consult a level's
-//! `show_food_while_riding` decision, which nothing sets by default.
+//! the overlays do not consult a level's `show_food_while_riding` decision, which nothing sets
+//! by default.
 
 #![forbid(unsafe_code)]
 
@@ -51,7 +50,7 @@ pub mod tooltip;
 use mod_api::{
     ClientHost, ClientTickPostEvent, DebugEntry, DebugEntryLinesEvent, DebugGroup, Flow, GuiDraw,
     GuiLayerPostEvent, GuiLayerPreEvent, Hand, HealthHudEvent, Hooks, HostSide, Identifier,
-    ModEntry, PlayerLoggedInEvent, PlayerTickPostEvent, Registrar, RegisterDebugEntriesEvent,
+    ModEntry, PlayerLoggedInEvent, PlayerTickPreEvent, Registrar, RegisterDebugEntriesEvent,
     RegisterRuntimeSpritesEvent, RegistrationContext, RuntimeSprite, ServerHost, Side,
     TextureAtlas, TooltipComponentDrawEvent, TooltipComponentEvent,
 };
@@ -176,15 +175,11 @@ impl Hooks for AppleSkin {
             // Vanilla's `showFood = vehicleHearts == 0`, unless a mod asks otherwise
             // (`HudStatusLayout.show_food_while_riding`, which nothing sets by default).
             show_food: inputs.vehicle_hearts == 0,
-            // The hook fires only where the heart row draws: creative and spectator have no
-            // hearts to overlay.
-            can_hurt_player: true,
             // `shouldShowEstimatedHealth` hides the estimate on peaceful, where the player heals
-            // without food. Vanilla's client learns the difficulty from
-            // `ClientboundChangeDifficultyPacket`; the mod API has no client-side read of it
-            // (the level's is a server read), so this gate stays open and the estimate can
-            // appear where AppleSkin would hide it. `docs/appleskin.md` records it.
-            peaceful: false,
+            // without food. AppleSkin asks `player.level().getDifficulty()`; a client knows the
+            // difficulty it is playing (the server's `ClientboundChangeDifficultyPacket`, or the
+            // world's own setting in single player), so the port asks the client for it.
+            peaceful: host.local_difficulty() == Some("peaceful"),
             poison: inputs.kind == mod_api::client::hud_layout::HeartKind::Poisoned,
             wither: inputs.kind == mod_api::client::hud_layout::HeartKind::Withered,
             regeneration: inputs.regeneration,
@@ -227,7 +222,10 @@ impl Hooks for AppleSkin {
         }
         let main = host.local_held_stack(Hand::Main);
         let off = host.local_held_stack(Hand::Off);
-        let _ = state.hud.held_food(&frame, main.as_ref(), off.as_ref(), host);
+        let player = host.local_player();
+        let _ = state
+            .hud
+            .held_food(&frame, main.as_ref(), off.as_ref(), player, host);
         state.hud.draw_overlays(event.draw, &frame);
     }
 
@@ -250,10 +248,11 @@ impl Hooks for AppleSkin {
         }
     }
 
-    /// `SyncHandler`'s server tick: send the saturation and exhaustion vanilla does not, and
-    /// the `natural_regeneration` rule when it changes. In single player and on a LAN host
-    /// this side runs beside the client that reads it, as AppleSkin's does.
-    fn player_tick_post(&self, host: HostSide<'_>, event: &mut PlayerTickPostEvent) {
+    /// `SyncHandler`'s server tick, at the `HEAD` of the player's tick where AppleSkin injects
+    /// it: send the saturation and exhaustion vanilla does not, and the `natural_regeneration`
+    /// rule when it changes. In single player and on a LAN host this side runs beside the
+    /// client that reads it, as AppleSkin's does.
+    fn player_tick_pre(&self, host: HostSide<'_>, event: &mut PlayerTickPreEvent) {
         let HostSide::Server(host) = host else {
             return;
         };

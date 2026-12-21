@@ -28,7 +28,10 @@ The numbers are AppleSkin's, not approximations: the same icon jitter (vanilla's
 reproduces), the same flash cycle (±0.125 a client tick between -0.5 and 1.5, clamped and scaled by
 `max_hud_overlay_flash_alpha`), the same dark-green/brown/red outlines in tooltips, and the same
 estimated health simulation, which spends saturation six points at a time and stops when the
-hunger bar falls under 18.
+hunger bar falls under 18. AppleSkin's gates are the port's gates, the peaceful one included:
+a client is told the difficulty it plays, so the port reads it with the host's
+`local_difficulty` (added for this, `crates/horizon-mod-vocab/changes/levels-local-difficulty.toml`),
+where the level handle's `level_difficulty` reads a server level and answers nothing on a client.
 
 Both the vanilla rows and these overlays draw: AppleSkin's overlays are translucent and sit on
 top of vanilla's hearts and hunger icons, so the port answers `health_hud` with nothing (Horizon
@@ -77,14 +80,10 @@ read, so it changes no behaviour for anyone else.
 
 ## Divergences
 
-* The F3 line joins vanilla's `Memory` group; AppleSkin opens a section of its own
-  (`appleskin:debug_info`), which Horizon's debug entries cannot do — they pick a vanilla group.
-* `shouldShowEstimatedHealth` skips the estimate on peaceful, where the player heals without
-  food. Vanilla's client learns the difficulty from `ClientboundChangeDifficultyPacket`, and the
-  mod API has no client-side read of it (the level's own read is a server one), so this gate
-  stays open: in peaceful the estimate can show where AppleSkin would hide it. Every other gate
-  — the option, the section's own hide, health below the maximum, hunger under 18, poison,
-  wither and regeneration — is AppleSkin's.
+* The F3 line joins vanilla's `Memory` group. AppleSkin registers the entry
+  `appleskin:food_stats` and writes its line into a section of its own (`appleskin:debug_info`);
+  Horizon's debug entries name one of vanilla's groups — a closed set the game matches without a
+  wildcard — so a mod opens no section of its own and the line joins `Memory`.
 * The hunger row is shown whenever the player has no mount health row, vanilla's rule. Horizon's
   `hud_status_layout` hook can ask for it to stay visible while riding; the overlay does not
   follow that yet (nothing sets it by default).

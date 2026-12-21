@@ -103,9 +103,8 @@ pub struct Frame {
     pub vehicle_hearts: i32,
     /// `HudStatusLayout.show_food_while_riding`, applied: the hunger row draws this frame.
     pub show_food: bool,
-    /// `HudStatusFacts.can_hurt_player`: the heart row draws this frame.
-    pub can_hurt_player: bool,
-    /// The level's difficulty is `peaceful`.
+    /// The level's difficulty is `peaceful`, as the client knows it
+    /// (`ClientHost::local_difficulty`).
     pub peaceful: bool,
     pub poison: bool,
     pub wither: bool,
@@ -255,6 +254,20 @@ impl OffsetsCache {
     }
 }
 
+/// `FoodHelper.canConsume`: `Player.canEat(canAlwaysEat)`, which the game answers, so a creative
+/// or spectator player may always eat and the overlay follows. The food level alone is the
+/// answer only where the game has no player body to ask.
+fn can_eat(
+    host: &dyn mod_api::Host,
+    player: Option<mod_api::PlayerRef>,
+    food: &QueriedFood,
+    food_level: i32,
+) -> bool {
+    player
+        .and_then(|player| host.player_can_eat(player, food.modified_food.can_always_eat))
+        .unwrap_or_else(|| food::can_consume(&food.modified_food, food_level))
+}
+
 /// The overlays' state between frames: the flash, the cached offsets, the held food and what
 /// the server synced.
 #[derive(Debug)]
@@ -311,10 +324,11 @@ impl HudState {
         frame: &Frame,
         main_hand: Option<&mod_api::ItemStack>,
         off_hand: Option<&mod_api::ItemStack>,
+        player: Option<mod_api::PlayerRef>,
         host: &dyn mod_api::Host,
     ) -> Option<&QueriedFood> {
         if frame.tick != self.held_tick {
-            self.query_held(frame, main_hand, off_hand, host);
+            self.query_held(frame, main_hand, off_hand, player, host);
             self.held_tick = frame.tick;
         }
         self.held.as_ref()
@@ -327,19 +341,20 @@ impl HudState {
         frame: &Frame,
         main_hand: Option<&mod_api::ItemStack>,
         off_hand: Option<&mod_api::ItemStack>,
+        player: Option<mod_api::PlayerRef>,
         host: &dyn mod_api::Host,
     ) {
         let mut stack = main_hand;
         let mut queried = stack.and_then(|stack| food::query(stack, host));
         let mut can_consume = queried
             .as_ref()
-            .is_some_and(|food| food::can_consume(&food.modified_food, frame.food));
+            .is_some_and(|food| can_eat(host, player, food, frame.food));
         if self.prefs.show_food_values_hud_overlay_when_offhand && !can_consume {
             stack = off_hand;
             queried = stack.and_then(|stack| food::query(stack, host));
             can_consume = queried
                 .as_ref()
-                .is_some_and(|food| food::can_consume(&food.modified_food, frame.food));
+                .is_some_and(|food| can_eat(host, player, food, frame.food));
         }
         // `local_held_stack` answers None for an empty hand, so holding something is
         // `is_some` alone.
@@ -396,7 +411,6 @@ impl HudState {
         // Hearts draw before the hunger row in vanilla, so the estimated health is laid out
         // first and takes the hearts' offsets.
         if self.prefs.show_food_health_hud_overlay
-            && frame.can_hurt_player
             && held.is_some()
             && self.shows_estimated_health(frame)
         {
