@@ -27,12 +27,15 @@ pub fn line(food_level: i32, saturation: f32, exhaustion: f32) -> String {
 
 /// Java's `DecimalFormat("0.00")`: two fraction digits, never dropped.
 fn fixed_decimal(value: f32) -> String {
-    format!("{:.2}", f64::from(value))
+    special(value).map_or_else(|| format!("{:.2}", f64::from(value)), str::to_owned)
 }
 
 /// Java's `DecimalFormat("#.##")`: at most two fraction digits, trailing zeros dropped, and
 /// no fraction point when nothing is left (`4.0` prints `4`, `12.8` prints `12.8`).
 fn hash_decimal(value: f32) -> String {
+    if let Some(special) = special(value) {
+        return special.to_owned();
+    }
     let fixed = fixed_decimal(value);
     let trimmed = fixed.trim_end_matches('0').trim_end_matches('.');
     if trimmed.is_empty() || trimmed == "-" {
@@ -40,6 +43,20 @@ fn hash_decimal(value: f32) -> String {
         "0".to_owned()
     } else {
         trimmed.to_owned()
+    }
+}
+
+/// `DecimalFormat`'s symbols for what no number can hold: `getNaN()` and `getInfinity()`, the
+/// latter with the pattern's minus sign in front when the value is negative.
+fn special(value: f32) -> Option<&'static str> {
+    if value.is_nan() {
+        Some("\u{fffd}")
+    } else if value == f32::INFINITY {
+        Some("\u{221e}")
+    } else if value == f32::NEG_INFINITY {
+        Some("-\u{221e}")
+    } else {
+        None
     }
 }
 
@@ -68,5 +85,14 @@ mod tests {
         assert_eq!(hash_decimal(0.135), "0.14");
         assert_eq!(hash_decimal(-0.0), "-0");
         assert_eq!(hash_decimal(19.999), "20");
+    }
+
+    #[test]
+    fn the_patterns_print_javas_symbols() {
+        // `DecimalFormatSymbols`' `getNaN` and `getInfinity`, as both patterns print them.
+        assert_eq!(hash_decimal(f32::NAN), "\u{fffd}");
+        assert_eq!(fixed_decimal(f32::NAN), "\u{fffd}");
+        assert_eq!(hash_decimal(f32::INFINITY), "\u{221e}");
+        assert_eq!(fixed_decimal(f32::NEG_INFINITY), "-\u{221e}");
     }
 }
