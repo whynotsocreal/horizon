@@ -76,11 +76,10 @@ Two differences, both forced by the platform:
   world hands the client a fresh food data record, and keeps the last `natural_regeneration` it
   heard, as AppleSkin's static keeps it.
 
-The HUD, the tooltip and the F3 line read the player's food data with the host's
-`player_food`, the whole record (`food level`, `saturation`, `exhaustion`). The players area
-answered hunger with booleans only, so the port added that host read
-(`crates/horizon-mod-vocab/changes/players-host-food.toml`); it forwards to the game's existing
-read, so it changes no behaviour for anyone else.
+The HUD, the tooltip and the F3 line read the player's food data through the player handle's
+`food` read (`PlayerRef::food`), the whole record (`food level`, `saturation`, `exhaustion`),
+reached through the host that answers it; the overlays' eat check is the same handle's
+`can_eat` (`Player.canEat`).
 
 ## Divergences
 

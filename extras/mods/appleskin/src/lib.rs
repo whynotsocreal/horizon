@@ -170,7 +170,7 @@ impl Hooks for AppleSkin {
         // `getFoodData()`.
         let exhaustion = host
             .local_player()
-            .and_then(|player| host.player_food(player))
+            .and_then(|player| player.food(host))
             .map_or(0.0, |food| food.exhaustion);
         let mut state = self.lock();
         state.frame = Some(hud::Frame {
@@ -270,7 +270,7 @@ impl Hooks for AppleSkin {
             return;
         };
         let player = event.player;
-        let Some(food) = host.player_food(player) else {
+        let Some(food) = player.food(host) else {
             return;
         };
         let natural_regeneration = sync::natural_regeneration_rule(&*host);
@@ -327,7 +327,7 @@ impl Hooks for AppleSkin {
         }
         let Some(food) = host
             .local_player()
-            .and_then(|player| host.player_food(player))
+            .and_then(|player| player.food(host))
         else {
             return;
         };

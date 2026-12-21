@@ -87,8 +87,8 @@ pub fn is_food(stack: &ItemStack, host: &dyn Host) -> bool {
 
 /// The hunger rule of `FoodHelper.canConsume` (`Player.canEat(canAlwaysEat)`): a food with
 /// `can_always_eat` is eaten at any hunger, the rest only below 20. The game's own answer —
-/// which also lets a creative or spectator player eat at any hunger — is `player_can_eat`;
-/// this is what the HUD falls back to where the game has no player body to ask.
+/// which also lets a creative or spectator player eat at any hunger — is the player handle's
+/// `can_eat`; this is what the HUD falls back to where the game has no player body to ask.
 pub fn can_consume(food: &FoodProperties, food_level: i32) -> bool {
     food.can_always_eat || food_level < 20
 }

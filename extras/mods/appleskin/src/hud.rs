@@ -274,7 +274,7 @@ fn can_eat(
     food_level: i32,
 ) -> bool {
     player
-        .and_then(|player| host.player_can_eat(player, food.modified_food.can_always_eat))
+        .and_then(|player| player.can_eat(host, food.modified_food.can_always_eat))
         .unwrap_or_else(|| food::can_consume(&food.modified_food, food_level))
 }
 
