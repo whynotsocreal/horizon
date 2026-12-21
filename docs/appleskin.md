@@ -91,6 +91,11 @@ read, so it changes no behaviour for anyone else.
 * The hunger row is shown whenever the player has no mount health row, vanilla's rule. Horizon's
   `hud_status_layout` hook can ask for it to stay visible while riding; the overlay does not
   follow that yet (nothing sets it by default).
+* AppleSkin tells a joining player the `natural_regeneration` rule only when it is off, because its
+  own copy is assumed true until a level tick says otherwise; a player who joins before the first
+  tick hears nothing and assumes regeneration is on. The port sends the rule as it stands to every
+  player who joins, and remembers it per player, so what a client shows does not depend on when it
+  joined. Both send the same value when the rule is on.
 * Not ported: the REI/JEI plugins, the ModMenu/cloth-config screen, the `FoodValuesEvent` plugin
   API (a Horizon mod would need a hook of its own to change food values) and the Fabric
   entrypoints.
