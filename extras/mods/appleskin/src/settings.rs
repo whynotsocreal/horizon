@@ -3,8 +3,9 @@
 //! AppleSkin reads `config/appleskin.json5`; a Horizon mod keeps its options in the game's
 //! settings store instead, so each field becomes one toggle (or one slider, for the flash
 //! alpha) on the mod's page in **Options > Mods**. Keys cannot hold upper-case letters, so
-//! `showFoodValuesInTooltip` is `show_food_values_in_tooltip`; labels and tooltips are the
-//! strings AppleSkin's `en_us.json` ships, under `horizon.extras.appleskin.*`.
+//! `showFoodValuesInTooltip` is `show_food_values_in_tooltip`; the labels are the strings
+//! AppleSkin's `en_us.json` ships and the tooltips say the same things in the declarative
+//! wording Horizon's settings pages use, all under `horizon.extras.appleskin.*`.
 
 use mod_api::{ClientHost, Registrar, SettingSpec};
 
