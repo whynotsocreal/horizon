@@ -48,11 +48,11 @@ pub mod sync;
 pub mod tooltip;
 
 use mod_api::{
-    ClientHost, ClientTickPostEvent, DebugEntry, DebugEntryLinesEvent, DebugGroup, Flow, GuiDraw,
-    GuiLayerPostEvent, GuiLayerPreEvent, Hand, HealthHudEvent, Hooks, HostSide, Identifier,
-    ModEntry, PlayerLoggedInEvent, PlayerTickPreEvent, Registrar, RegisterDebugEntriesEvent,
-    RegisterRuntimeSpritesEvent, RegistrationContext, RuntimeSprite, ServerHost, Side,
-    TextureAtlas, TooltipComponentDrawEvent, TooltipComponentEvent,
+    ClientHost, ClientLevelUnloadEvent, ClientTickPreEvent, DebugEntry, DebugEntryLinesEvent,
+    DebugGroup, Flow, GuiDraw, GuiLayerPostEvent, GuiLayerPreEvent, Hand, HealthHudEvent, Hooks,
+    HostSide, Identifier, ModEntry, PlayerLoggedInEvent, PlayerTickPreEvent, Registrar,
+    RegisterDebugEntriesEvent, RegisterRuntimeSpritesEvent, RegistrationContext, RuntimeSprite,
+    ServerHost, Side, TextureAtlas, TooltipComponentDrawEvent, TooltipComponentEvent,
 };
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -137,12 +137,23 @@ impl Hooks for AppleSkin {
         }
     }
 
-    /// AppleSkin's `ClientTickEvents.END_CLIENT_TICK` handler: the flash advances whether or
-    /// not the HUD shows it.
-    fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
+    /// `MinecraftMixin`'s `HEAD` of `Minecraft.tick`: the flash advances every client tick,
+    /// paused and on the title screen too, whether or not the HUD shows it.
+    fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
         let mut state = self.lock();
         state.hud.prefs = settings::read(host);
         state.hud.tick();
+    }
+
+    /// AppleSkin's sync statics outlive a world, but the saturation and exhaustion it received
+    /// are written into the client player's food data there, so the next world's player starts
+    /// from its own values; `naturalRegeneration` stays as the last server left it. The port
+    /// holds all three beside the HUD state, so it forgets the two that belong to a body here
+    /// and keeps the rule, as AppleSkin's static does.
+    fn client_level_unload(&self, _: &mut dyn ClientHost, _: &mut ClientLevelUnloadEvent<'_>) {
+        let mut state = self.lock();
+        state.hud.sync.saturation = None;
+        state.hud.sync.exhaustion = None;
     }
 
     /// The row inputs, taken without replacing the rows. Whatever the rows were drawn from is

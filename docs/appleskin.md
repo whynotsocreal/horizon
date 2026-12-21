@@ -42,7 +42,8 @@ hud-drawing.md` for the layers.
 ## Settings
 
 AppleSkin's nine options, under the same names and with the same defaults (`config/appleskin.json5`
-there, Horizon's settings store here, with the labels and tooltips its `en_us.json` ships):
+there, Horizon's settings store here; the labels are its `en_us.json`'s, the tooltips say the same
+things in the declarative wording Horizon's settings pages use):
 
 `show_food_values_in_tooltip`, `show_food_values_in_tooltip_always`, `show_saturation_hud_overlay`,
 `show_food_values_hud_overlay`, `show_food_values_hud_overlay_when_offhand`,
@@ -70,7 +71,10 @@ Two differences, both forced by the platform:
   LAN host both halves run, as AppleSkin's do in the same JVM. On a dedicated server without
   the mod the client half shows the saturation vanilla syncs and no exhaustion bar, because the
   client's own exhaustion is zero there: vanilla never sends it, which is why AppleSkin ships a
-  server half at all.
+  server half at all. What a server did send belongs to the world it was sent in: the port forgets
+  the received saturation and exhaustion when the level unloads, as AppleSkin's do when the next
+  world hands the client a fresh food data record, and keeps the last `natural_regeneration` it
+  heard, as AppleSkin's static keeps it.
 
 The HUD, the tooltip and the F3 line read the player's food data with the host's
 `player_food`, the whole record (`food level`, `saturation`, `exhaustion`). The players area
