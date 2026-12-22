@@ -209,8 +209,10 @@ impl OffsetsCache {
         // wrapped seed. The engine's own `Hud` seeds the same way.
         let mut random = LegacyRandom::new(i64::from(frame.tick.wrapping_mul(312_871)));
         self.health.clear();
-        self.health.resize(health_bars.max(0) as usize, IntPoint::default());
-        self.food.resize(PREFER_FOOD_BARS as usize, IntPoint::default());
+        self.health
+            .resize(health_bars.max(0) as usize, IntPoint::default());
+        self.food
+            .resize(PREFER_FOOD_BARS as usize, IntPoint::default());
         // Hearts: right to left, ten a row, rows stacked upward.
         for i in (0..health_bars).rev() {
             let row = ((i + 1) as f32 / PREFER_HEALTH_BARS as f32).ceil() as i32 - 1;
@@ -395,12 +397,7 @@ impl HudState {
         let (right, top) = (frame.right(), frame.top());
         let _ = draw.sprite(
             MOD_ICONS,
-            [
-                (81 - width) as f32,
-                18.0,
-                width as f32,
-                height as f32,
-            ],
+            [(81 - width) as f32, 18.0, width as f32, height as f32],
             [
                 (right - width) as f32,
                 top as f32,
@@ -498,7 +495,11 @@ impl HudState {
         let saturation = self.saturation(frame);
         if self
             .offsets
-            .health(frame, self.prefs.show_vanilla_animations_overlay, saturation)
+            .health(
+                frame,
+                self.prefs.show_vanilla_animations_overlay,
+                saturation,
+            )
             .is_empty()
         {
             return false;
@@ -554,12 +555,7 @@ impl HudState {
             let _ = draw.sprite(
                 MOD_ICONS,
                 [u as f32, 0.0, 9.0, 9.0],
-                [
-                    (right + offset.x) as f32,
-                    (top + offset.y) as f32,
-                    9.0,
-                    9.0,
-                ],
+                [(right + offset.x) as f32, (top + offset.y) as f32, 9.0, 9.0],
                 Some(color),
             );
         }
@@ -587,13 +583,13 @@ impl HudState {
         let (right, top) = (frame.right(), frame.top());
         for i in start..end {
             let offset = offsets.get(i as usize).copied().unwrap_or_default();
-            let dst = [
-                (right + offset.x) as f32,
-                (top + offset.y) as f32,
-                9.0,
-                9.0,
-            ];
-            let _ = draw.sprite(food_sprite(rotten, FoodIcon::Empty), SRC_9, dst, Some(background));
+            let dst = [(right + offset.x) as f32, (top + offset.y) as f32, 9.0, 9.0];
+            let _ = draw.sprite(
+                food_sprite(rotten, FoodIcon::Empty),
+                SRC_9,
+                dst,
+                Some(background),
+            );
             let half = i * 2 + 1 == modified_food;
             let icon = if half { FoodIcon::Half } else { FoodIcon::Full };
             let _ = draw.sprite(food_sprite(rotten, icon), SRC_9, dst, Some(color));
@@ -622,12 +618,7 @@ impl HudState {
         for i in start..end {
             // Past the cached row AppleSkin draws at the row's origin.
             let offset = offsets.get(i as usize).copied().unwrap_or_default();
-            let dst = [
-                (left + offset.x) as f32,
-                (top + offset.y) as f32,
-                9.0,
-                9.0,
-            ];
+            let dst = [(left + offset.x) as f32, (top + offset.y) as f32, 9.0, 9.0];
             let _ = draw.sprite(
                 heart_sprite(frame.hardcore, HeartIcon::Container),
                 SRC_9,
@@ -635,13 +626,12 @@ impl HudState {
                 Some(background),
             );
             let half = i * 2 + 1 == fixed_modified_health;
-            let icon = if half { HeartIcon::Half } else { HeartIcon::Full };
-            let _ = draw.sprite(
-                heart_sprite(frame.hardcore, icon),
-                SRC_9,
-                dst,
-                Some(color),
-            );
+            let icon = if half {
+                HeartIcon::Half
+            } else {
+                HeartIcon::Full
+            };
+            let _ = draw.sprite(heart_sprite(frame.hardcore, icon), SRC_9, dst, Some(color));
         }
     }
 }

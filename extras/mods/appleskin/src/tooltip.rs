@@ -140,10 +140,9 @@ impl FoodOverlay {
 /// the game's own checks (a stack that hides its tooltip never reaches the hook).
 pub fn shows(host: &dyn ClientHost, stack: &ItemStack, prefs: &Preferences) -> bool {
     // The tooltip hook is asked for the stack it is drawing, which is never the empty one.
-    let shift = host.is_key_down("key.keyboard.left.shift")
-        || host.is_key_down("key.keyboard.right.shift");
-    if !((prefs.show_food_values_in_tooltip && shift) || prefs.show_food_values_in_tooltip_always)
-    {
+    let shift =
+        host.is_key_down("key.keyboard.left.shift") || host.is_key_down("key.keyboard.right.shift");
+    if !((prefs.show_food_values_in_tooltip && shift) || prefs.show_food_values_in_tooltip_always) {
         return false;
     }
     food::is_food(stack, host)
@@ -166,7 +165,11 @@ pub fn component_size(
 
 /// The layout of one queried food.
 fn overlay_of(food: &QueriedFood) -> FoodOverlay {
-    FoodOverlay::new(food.default_food, food.modified_food, food.consumable.clone())
+    FoodOverlay::new(
+        food.default_food,
+        food.modified_food,
+        food.consumable.clone(),
+    )
 }
 
 /// `TooltipOverlayHandler.onRenderTooltip`: both rows, right to left so the icons face the
@@ -196,7 +199,12 @@ pub fn draw_component(
     let mut i = 0;
     while i < overlay.hunger_bars * 2 {
         let at = [x, y0, 9.0, 9.0];
-        let _ = draw.sprite(food_sprite(false, FoodIcon::Empty), [0.0, 0.0, 9.0, 9.0], at, None);
+        let _ = draw.sprite(
+            food_sprite(false, FoodIcon::Empty),
+            [0.0, 0.0, 9.0, 9.0],
+            at,
+            None,
+        );
         let outline = FoodOutline::get(modified_hunger, default_hunger, i);
         if outline != FoodOutline::Normal {
             let _ = draw.sprite(
@@ -301,11 +309,7 @@ pub fn draw_component(
 }
 
 /// The tooltip's food, or `None` when the overlay is off or the stack is not food.
-pub fn query(
-    host: &dyn ClientHost,
-    stack: &ItemStack,
-    prefs: &Preferences,
-) -> Option<QueriedFood> {
+pub fn query(host: &dyn ClientHost, stack: &ItemStack, prefs: &Preferences) -> Option<QueriedFood> {
     if !shows(host, stack, prefs) {
         return None;
     }

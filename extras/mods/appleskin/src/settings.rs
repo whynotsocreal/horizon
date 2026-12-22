@@ -69,13 +69,22 @@ impl Preferences {
 /// Register the mod's settings in `Hooks::register`.
 pub fn register(reg: &mut dyn Registrar) {
     for (key, name) in [
-        (KEY_SHOW_FOOD_VALUES_IN_TOOLTIP, "show_food_values_in_tooltip"),
+        (
+            KEY_SHOW_FOOD_VALUES_IN_TOOLTIP,
+            "show_food_values_in_tooltip",
+        ),
         (
             KEY_SHOW_FOOD_VALUES_IN_TOOLTIP_ALWAYS,
             "show_food_values_in_tooltip_always",
         ),
-        (KEY_SHOW_SATURATION_HUD_OVERLAY, "show_saturation_hud_overlay"),
-        (KEY_SHOW_FOOD_VALUES_HUD_OVERLAY, "show_food_values_hud_overlay"),
+        (
+            KEY_SHOW_SATURATION_HUD_OVERLAY,
+            "show_saturation_hud_overlay",
+        ),
+        (
+            KEY_SHOW_FOOD_VALUES_HUD_OVERLAY,
+            "show_food_values_hud_overlay",
+        ),
         (
             KEY_SHOW_FOOD_VALUES_HUD_OVERLAY_WHEN_OFFHAND,
             "show_food_values_hud_overlay_when_offhand",
@@ -84,7 +93,10 @@ pub fn register(reg: &mut dyn Registrar) {
             KEY_SHOW_FOOD_EXHAUSTION_HUD_UNDERLAY,
             "show_food_exhaustion_hud_underlay",
         ),
-        (KEY_SHOW_FOOD_HEALTH_HUD_OVERLAY, "show_food_health_hud_overlay"),
+        (
+            KEY_SHOW_FOOD_HEALTH_HUD_OVERLAY,
+            "show_food_health_hud_overlay",
+        ),
         (
             KEY_SHOW_VANILLA_ANIMATIONS_OVERLAY,
             "show_vanilla_animations_overlay",

@@ -65,7 +65,11 @@ fn answer(fields: &HashMap<&str, &str>, index: &str) -> String {
             let mut applied = Vec::new();
             for effect in group.split(',') {
                 let parts: Vec<&str> = effect.split(':').collect();
-                assert_eq!(parts.len(), 4, "{effect} is <namespace>:<path>:<duration>:<amplifier>");
+                assert_eq!(
+                    parts.len(),
+                    4,
+                    "{effect} is <namespace>:<path>:<duration>:<amplifier>"
+                );
                 applied.push(food::AppliedEffect {
                     id: format!("{}:{}", parts[0], parts[1]),
                     duration: parts[2].parse().expect("duration"),
@@ -143,7 +147,10 @@ fn answer(fields: &HashMap<&str, &str>, index: &str) -> String {
     };
 
     // An absent `x<n>` label is the driver's `-`, the same token the oracle writes.
-    let hunger_text = overlay.hunger_bars_text.clone().unwrap_or_else(|| "-".to_owned());
+    let hunger_text = overlay
+        .hunger_bars_text
+        .clone()
+        .unwrap_or_else(|| "-".to_owned());
     let saturation_text = overlay
         .saturation_bars_text
         .clone()

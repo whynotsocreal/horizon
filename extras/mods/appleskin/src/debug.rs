@@ -68,10 +68,7 @@ mod tests {
     fn the_line_is_appleskins() {
         assert_eq!(line(20, 5.0, 0.0), "hunger: 20, sat: 5, exh: 0.00/4");
         assert_eq!(line(0, -1.0, 4.0), "hunger: 0, sat: -1, exh: 4.00/4");
-        assert_eq!(
-            line(17, 12.8, 0.845),
-            "hunger: 17, sat: 12.8, exh: 0.85/4"
-        );
+        assert_eq!(line(17, 12.8, 0.845), "hunger: 17, sat: 12.8, exh: 0.85/4");
     }
 
     #[test]

@@ -207,8 +207,7 @@ pub fn regeneration_health_increment(
                 .ceil()
                 .max(1.0) as i32;
             let iterations = iterations.max(1);
-            health += (limited_saturation_level / REGEN_EXHAUSTION_INCREMENT)
-                * iterations as f32;
+            health += (limited_saturation_level / REGEN_EXHAUSTION_INCREMENT) * iterations as f32;
             exhaustion_level += limited_saturation_level * iterations as f32;
         } else if food_level >= 18 {
             // Slow regeneration: one point per six exhaustion, four exhaustion a tick.
@@ -282,10 +281,7 @@ fn patch_entry<'a>(stack: &'a ItemStack, id: &str) -> PatchEntry<'a> {
 fn food_properties(tag: &Tag) -> FoodProperties {
     FoodProperties {
         nutrition: tag.get("nutrition").and_then(tag_i32).unwrap_or(0),
-        saturation: tag
-            .get("saturation")
-            .and_then(tag_f32)
-            .unwrap_or(0.0),
+        saturation: tag.get("saturation").and_then(tag_f32).unwrap_or(0.0),
         can_always_eat: tag
             .get("can_always_eat")
             .and_then(tag_bool)
@@ -444,7 +440,10 @@ mod tests {
             ("type", Tag::String("apply_effects".into())),
             ("effects", Tag::List(Vec::new())),
         ]);
-        let consumable = consumable(&compound(&[("on_consume_effects", Tag::List(vec![effect]))]));
+        let consumable = consumable(&compound(&[(
+            "on_consume_effects",
+            Tag::List(vec![effect]),
+        )]));
         assert_eq!(consumable.apply_effects, vec![Vec::new()]);
     }
 

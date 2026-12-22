@@ -50,9 +50,10 @@ pub mod tooltip;
 use mod_api::{
     ClientHost, ClientLevelUnloadEvent, ClientTickPreEvent, DebugEntry, DebugEntryLinesEvent,
     DebugGroup, Flow, GuiDraw, GuiLayerPostEvent, GuiLayerPreEvent, Hand, HealthHudEvent, Hooks,
-    HostSide, Identifier, ModEntry, PlayerLoggedInEvent, PlayerTickPreEvent, Registrar,
-    RegisterDebugEntriesEvent, RegisterRuntimeSpritesEvent, RegistrationContext, RuntimeSprite,
-    ServerHost, Side, TextureAtlas, TooltipComponentDrawEvent, TooltipComponentEvent,
+    HostSide, Identifier, ModEntry, PlayerLoggedInEvent, PlayerTickPreEvent,
+    RegisterDebugEntriesEvent, RegisterRuntimeSpritesEvent, Registrar, RegistrationContext,
+    RuntimeSprite, ServerHost, Side, TextureAtlas, TooltipComponentDrawEvent,
+    TooltipComponentEvent,
 };
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -101,7 +102,9 @@ pub struct AppleSkin {
 
 impl AppleSkin {
     fn lock(&self) -> MutexGuard<'_, State> {
-        self.state.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+        self.state
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 }
 
@@ -204,11 +207,7 @@ impl Hooks for AppleSkin {
 
     /// `Hud.extractFood`'s `HEAD` injection: the exhaustion progress bar goes behind the
     /// hunger icons.
-    fn gui_layer_pre(
-        &self,
-        _host: &dyn ClientHost,
-        event: &mut GuiLayerPreEvent<'_>,
-    ) -> Flow {
+    fn gui_layer_pre(&self, _host: &dyn ClientHost, event: &mut GuiLayerPreEvent<'_>) -> Flow {
         if event.layer != PLAYER_HEALTH_LAYER {
             return Flow::Continue;
         }
@@ -281,7 +280,13 @@ impl Hooks for AppleSkin {
         let Some(payloads) = payloads.as_ref() else {
             return;
         };
-        server.player_update(&mut *host, player, payloads, food.saturation, food.exhaustion);
+        server.player_update(
+            &mut *host,
+            player,
+            payloads,
+            food.saturation,
+            food.exhaustion,
+        );
         if let Some(natural_regeneration) = natural_regeneration {
             server.natural_regeneration(&mut *host, player, payloads, natural_regeneration);
         }
@@ -325,20 +330,15 @@ impl Hooks for AppleSkin {
         if event.id != debug::ENTRY_ID {
             return;
         }
-        let Some(food) = host
-            .local_player()
-            .and_then(|player| player.food(host))
-        else {
+        let Some(food) = host.local_player().and_then(|player| player.food(host)) else {
             return;
         };
         let state = self.lock();
-        event
-            .lines
-            .push(debug::line(
-                food.level,
-                state.hud.sync.saturation.unwrap_or(food.saturation),
-                state.hud.sync.exhaustion.unwrap_or(food.exhaustion),
-            ));
+        event.lines.push(debug::line(
+            food.level,
+            state.hud.sync.saturation.unwrap_or(food.saturation),
+            state.hud.sync.exhaustion.unwrap_or(food.exhaustion),
+        ));
     }
 }
 

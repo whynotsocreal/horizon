@@ -31,11 +31,7 @@ impl LegacyRandom {
 
     /// One LCG step, the top `count` bits of the new state as a Java `int`.
     fn stepped(&mut self, count: u32) -> i32 {
-        self.state = self
-            .state
-            .wrapping_mul(MULTIPLIER)
-            .wrapping_add(ADDEND)
-            & MASK;
+        self.state = self.state.wrapping_mul(MULTIPLIER).wrapping_add(ADDEND) & MASK;
         (self.state >> (48 - count)) as i32
     }
 

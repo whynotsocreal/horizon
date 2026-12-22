@@ -17,8 +17,8 @@
 
 use crate::State;
 use mod_api::{
-    GameRuleValue, Host, IPayloadContext, PayloadCodec, PayloadId, PlayerRef, Registrar, ServerHost,
-    ToClient,
+    GameRuleValue, Host, IPayloadContext, PayloadCodec, PayloadId, PlayerRef, Registrar,
+    ServerHost, ToClient,
 };
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -215,10 +215,7 @@ pub fn register(reg: &mut dyn Registrar, state: Arc<Mutex<State>>) -> Option<Syn
 }
 
 /// Hand one received value to the HUD state's client half.
-fn receive(
-    state: &Mutex<State>,
-    apply: impl FnOnce(&mut ClientSync),
-) -> Result<(), String> {
+fn receive(state: &Mutex<State>, apply: impl FnOnce(&mut ClientSync)) -> Result<(), String> {
     let mut state = state
         .lock()
         .map_err(|_| "appleskin: the sync state is poisoned".to_owned())?;
